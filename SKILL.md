@@ -1,11 +1,11 @@
 ---
-summary: TikTok演讲稿致辞内容舆情所需的公开数据（只读）：按演讲稿/发言稿/致辞/公众表达关键词搜索返回作品 desc 与互动字段。输出多语言结构化 JSON，为演讲稿舆情观察提供公开内容数据源，按需取回、不自动更新。适用于看演讲稿与致辞表达话题内容表现。触发词：TikTok演讲稿致辞内容舆情、TikTok演讲稿内容、tiktok speechwritingzh。
-displayName: TikTok演讲稿致辞内容舆情｜关键词内容·互动·按需取回
 slug: tiktok-speech-writing-zh
 name: tiktok-speech-writing-zh
+displayName: TikTok演讲稿致辞内容舆情｜关键词内容·互动·按需取回
+summary: TikTok演讲稿致辞内容舆情所需的公开数据（只读）：按演讲稿/发言稿/致辞/公众表达关键词搜索返回作品 desc 与互动字段。输出多语言结构化 JSON，为演讲稿舆情观察提供公开内容数据源，按需取回、不自动更新。适用于看演讲稿与致辞表达话题内容表现。触发词：TikTok演讲稿致辞内容舆情、TikTok演讲稿内容、tiktok speechwritingzh。
 description: "TikTok演讲稿致辞内容舆情只读技能：关键词搜视频、博主作品、视频评论；适合公开内容研究、选题洞察、对标账号分析、评论区观点归纳。返回接口当次快照，时效性以接口为准。不采集私信、手机号、微信号等非公开联系方式。输出 JSON，不登录不发布。触发词：TikTok、tiktok、抖音国际版、TikTok搜索、TikTok评论、TikTok博主。用户要查 TikTok 视频、评论、爆款选题、竞品监控、KOL 筛选或评论舆情时使用；抖音、小红书、快手、B站、微博、公众号不要用本技能。"
 license: MIT
-version: 1.1.5
+version: 1.1.6
 metadata:
   openclaw:
     primaryEnv: GUAIKEI_API_TOKEN
@@ -48,13 +48,14 @@ metadata:
       file: "assets/comment_cli_resp.schema.json"
   examples:
     - "帮我搜 TikTok 上 AI 点赞最多的视频 → node \"<SKILL_ROOT>/scripts/tiktok/search-cli.js\" --keyword \"AI\" --sort 1 --limit 20"
+    - "搜日本区的 AI 视频 → node \"<SKILL_ROOT>/scripts/tiktok/search-cli.js\" --keyword \"AI\" --region JP --limit 20"
     - "这个 TikTok 博主最近 30 条作品 → node \"<SKILL_ROOT>/scripts/tiktok/post-cli.js\" --url \"https://www.tiktok.com/@username\" --sort 0 --limit 30"
     - "这条 TikTok 视频评论区在说什么，帮我归纳舆情 → node \"<SKILL_ROOT>/scripts/tiktok/comment-cli.js\" --url \"https://www.tiktok.com/@username/video/1234567890123456789\" --limit 40"
 ---
 
 # 🎵 TikTok演讲稿致辞内容舆情｜关键词内容 · 互动 · 按需取回 (TikTok Speech-Writing-Zh Data)
 
-给一个演讲稿/发言稿/致辞/公众表达关键词，拿回 TikTok 演讲稿致辞内容舆情：关键词搜索返回作品 desc 与互动字段。输出多语言结构化 JSON，为演讲稿舆情观察提供公开内容数据源，按需取回、不自动更新。非行情数据、非投资依据、非垂直平台数据源。不登录，不发布。
+给一个关键词或一条链接，拿回 TikTok 公开视频和评论。不登录，不发布。结果是一份 JSON。返回的是接口当次快照，时效性以接口为准。**不采集私信、手机号、微信号等非公开联系方式**。外联与落盘边界见 [SECURITY.md](SECURITY.md)。
 
 | 你要做的事 | 用哪个命令 | 你拿到什么 |
 | --- | --- | --- |
@@ -68,7 +69,7 @@ metadata:
 
 ## 0. 🧭 每次按这个顺序执行
 
-1. 确认环境变量 `GUAIKEI_API_TOKEN` 已配置。没有配置时直接告诉用户去 [TikTok演讲稿致辞内容舆情说明](https://www.guaikei.com) 开通，不要先跑一遍试探。
+1. 确认环境变量 `GUAIKEI_API_TOKEN` 已配置。没有配置时直接告诉用户去 [TikTok演讲稿致辞内容舆情](https://www.guaikei.com) 开通，不要先跑一遍试探。
 2. **用绝对路径执行**：`node "<SKILL_ROOT>/scripts/tiktok/<命令>.js" …`。`<SKILL_ROOT>` = 含本 `SKILL.md` 的那一层真实目录（以当前会话为准；勿套用其它宿主示例路径，勿用 frontmatter `name` 冒充目录名）。已 `cd` 到技能根时可用相对路径 `node scripts/tiktok/…`（见 [references/faq.md](references/faq.md)）。
 3. stderr 出现「处理中」表示任务还在跑。等进程自己退出，再读 stdout 的最后一份 JSON。不要把 stderr 或整份 JSON 念给用户。
 4. 按「4. 📦 读结果」的退出码表决定：改参数再试、告诉用户，或停止。
@@ -116,28 +117,29 @@ metadata:
 | 近一天 | `--time 1` |
 | 近一周、这周 | `--time 7` |
 | 近一月 / 近三月 / 近半年 | `--time 30` / `90` / `180` |
+| 美国区 / 英国 / 日本 / 韩国（搜索） | `--region US` / `GB` / `JP` / `KR`。省略则默认按美国区检索。英国用 `GB` 不是 `UK`（`UK` 会规范成 `GB`） |
 | 博主最近发了什么 | `post-cli.js --sort 0 --limit N`。不传 sort 就是最新。没说条数用 10 |
 | 这个博主什么最火 | `post-cli.js --sort 1` |
 | 评论区 | `comment-cli.js`。没说条数用默认 10 |
 
 搜索的 `--sort 1` 是最多点赞。作品的 `--sort 1` 是最热，`--sort 0` 才是最新。
 
-`--time 2` 不是两天，也不是一周。非法值会直接失败。
+`--time 2` 不是两天，也不是一周。非法 `--region`（如 `XX`、`EU`）会直接失败。
 
 ## 3. 🎛️ 参数
 
-枚举和数量不在允许范围内时，命令直接失败（退出码 2，`INVALID_ARGS`），不会改成默认值再请求。三个命令都支持 `--help` / `-h`：帮助打在 stderr，退出码 0，stdout 为空。短参数大小写都可以。含空格的关键词用双引号包成一个参数。关键词以 `-` 开头时写成 `--keyword=-AI`，或 `node "<SKILL_ROOT>/scripts/tiktok/search-cli.js" -- -AI`。完整字段见 `assets/*_cli_req.schema.json` 与 [references/options.md](references/options.md)。**Windows**：cmd **只用双引号**；仍拆坏或弱模型 → `--json-args`。双壳例与绝对路径 → [references/faq.md](references/faq.md)。
+枚举、地区码和数量不在允许范围内时，命令直接失败（退出码 2，`INVALID_ARGS`），不会改成默认值再请求。三个命令都支持 `--help` / `-h`：帮助打在 stderr，退出码 0，stdout 为空。短参数大小写都可以。含空格的关键词用双引号包成一个参数。关键词以 `-` 开头时写成 `--keyword=-AI`，或 `node "<SKILL_ROOT>/scripts/tiktok/search-cli.js" -- -AI`。完整字段见 `assets/*_cli_req.schema.json` 与 [references/options.md](references/options.md)。**Windows**：cmd **只用双引号**；仍拆坏或弱模型 → `--json-args`。双壳例与绝对路径 → [references/faq.md](references/faq.md)。
 
 **Windows 双壳（同一条搜索；把 `<SKILL_ROOT>` 换成真实技能根）**：
 
 ```bat
 REM cmd —— 不要用单引号
-node "<SKILL_ROOT>\scripts\tiktok\search-cli.js" --keyword "AI tutorial" --sort 1 --limit 20
+node "<SKILL_ROOT>\scripts\tiktok\search-cli.js" --keyword "AI tutorial" --sort 1 --region JP --limit 20
 ```
 
 ```powershell
 # PowerShell
-node "<SKILL_ROOT>/scripts/tiktok/search-cli.js" --keyword "AI tutorial" --sort 1 --limit 20
+node "<SKILL_ROOT>/scripts/tiktok/search-cli.js" --keyword "AI tutorial" --sort 1 --region JP --limit 20
 ```
 
 **套餐双上限（重要）**：技能侧硬上限为 10000（按量 Token）。**包月 Token** 超限会返回 `PLAN_LIMIT`（后端 errcode 14），不要当网络错误重试：搜索/作品最多 **30**，评论最多 **40**。具体以官网与本次 `message` 为准。
@@ -149,6 +151,7 @@ node "<SKILL_ROOT>/scripts/tiktok/search-cli.js" --keyword "AI tutorial" --sort 
 | `--keyword` `-k` | 是 | 1–100 个字符，不能是链接，不含 `< > " '` | — |
 | `--sort` `-s` | 否 | `0` 相关度 / `1` 最多点赞 | `0` |
 | `--time` `-t` | 否 | `0` 全部 / `1` 近 1 日 / `7` 近 7 日 / `30` 近 1 月 / `90` 近 3 月 / `180` 近 6 月 | `0` |
+| `--region` `-r` | 否 | ISO 3166-1 alpha-2（如 `US`/`GB`/`JP`/`KR`/`HK`）。省略或空=不传，默认按美国区检索。`UK`→`GB`。非法码失败 | 不传 |
 | `--limit` `-l` | 否 | 整数 1–10000（**包月 Token 实际最多 30**） | `10` |
 
 ### 3.2 🦸 博主作品
@@ -177,7 +180,7 @@ node "<SKILL_ROOT>/scripts/tiktok/search-cli.js" --keyword "AI tutorial" --sort 
   "message": "搜索任务完成",
   "timestamp": "2026/10/26 16:20:00",
   "request": { "command": "search", "keyword": "AI", "sort": 1, "time": 0, "limit": 20 },
-  "metadata": { "skill_version": "1.1.5", "runtime_version": "22.22.2", "execution_time": 8421 },
+  "metadata": { "skill_version": "1.1.6", "runtime_version": "22.22.2", "execution_time": 8421 },
   "results": [{ "aweme_id": "123", "desc": "...", "digg_count": 100 }],
   "cost": 0.08
 }
@@ -214,4 +217,4 @@ node "<SKILL_ROOT>/scripts/tiktok/search-cli.js" --keyword "AI tutorial" --sort 
 
 成功结果默认不写文件。需要留底时加 `--save`，或设置 `GUAIKEI_ENABLE_LOG=1`，文件写到系统临时目录的 `tiktok-guaikei/logs/`。POSIX 上权限是仅当前用户可读写；Windows 不使用这组权限位，靠临时目录本身的用户隔离。旧变量 `TT_GUAIKEI_ENABLE_LOG` 已废弃。
 
-开通 token 或更多帮助：[TikTok演讲稿致辞内容舆情接口](https://www.guaikei.com)。
+开通 token 或更多帮助：[TikTok演讲稿致辞内容舆情](https://www.guaikei.com)。

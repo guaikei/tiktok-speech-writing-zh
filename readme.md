@@ -50,7 +50,7 @@
 
 ## 4. ⚡ 30 秒上手
 
-> **前置（只需做一次）**：到 [TikTok演讲稿致辞内容舆情主页](https://www.guaikei.com) 自助开通 Token，然后配置环境变量：
+> **前置（只需做一次）**：到 [TikTok演讲稿致辞内容舆情](https://www.guaikei.com) 自助开通 Token，然后配置环境变量：
 >
 > ```bash
 > # Windows
@@ -117,7 +117,7 @@ node scripts/tiktok/comment-cli.js --url "https://www.tiktok.com/@username/video
 
 > 完整说明见 [references/options.md](references/options.md)
 
-**搜索**：`--keyword/-k`（必填，1–100 字符）｜`--sort/-s` 0 相关度 / 1 最多点赞｜`--time/-t` 0/1/7/30/90/180｜`--limit/-l` 1–10000（**包月最多 30**），默认 10
+**搜索**：`--keyword/-k`（必填，1–100 字符）｜`--sort/-s` 0 相关度 / 1 最多点赞｜`--time/-t` 0/1/7/30/90/180｜`--region/-r` ISO alpha-2（如 `US`/`GB`/`JP`；省略则默认美国区）｜`--limit/-l` 1–10000（**包月最多 30**），默认 10
 
 **博主作品**：`--url/-u`（主页、`@用户名` 或 `MS4w` 开头的 sec_uid）｜`--sort/-s` 0 最新 / 1 最热，默认最新｜`--limit/-l` 1–10000（**包月最多 30**）
 
@@ -199,7 +199,7 @@ A：支持。stdout 是纯 JSON、退出码语义明确，可直接被脚本或 
 ## 9. 💳 计费与支持
 
 - **计费**：按 API 调用量计费，官方渠道开通，用量透明可查；**失败调用不计费**。按量单次最多 10000；包月搜索/作品最多 30、评论最多 40，超限为 `PLAN_LIMIT`。
-- **开通 / 支持**：[TikTok演讲稿致辞内容舆情查询](https://www.guaikei.com) 自助开通 Token，并查阅使用帮助。
+- **开通 / 支持**：[TikTok演讲稿致辞内容舆情](https://www.guaikei.com) 自助开通 Token，并查阅使用帮助。
 - **更新日志**：[references/changelog.md](references/changelog.md)
 
 ---
